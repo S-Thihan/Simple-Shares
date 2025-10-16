@@ -1,0 +1,72 @@
+import { Request, Response } from "express";
+import { Todo } from "../models/todo";
+import { AuthRequest } from "../middlewares/authMiddleware";
+
+//POST -> /create
+export const createNewTodo = async (req: AuthRequest, res: Response) => {
+  const { title } = req.body;
+  const userId = req.user?._id;
+
+  try {
+    const newTodo = await Todo.create({
+      title,
+      userId,
+    });
+    res.status(201).json({ message: "New todo added.", todo: newTodo });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Something went wrong." });
+  }
+};
+
+//GET -> /todos
+export const getTodos = async (req: Request, res: Response) => {
+  const todos = await Todo.find();
+  try {
+    res.status(200).json({ message: "All todo fetched.", todos });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Something went wrong." });
+  }
+};
+
+//GET -> /todos/:id
+export const getTodo = async (req: Request, res: Response) => {
+  const { todoId } = req.params;
+  try {
+    const todo = await Todo.findById(todoId);
+    res.status(200).json({ message: "Todo has been fetched.", todo: todo });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Something went wrong." });
+  }
+};
+
+// PUT -> /todos/:id
+export const updateTodo = async (req: Request, res: Response) => {
+  const { todoId } = req.params;
+  const { title } = req.body;
+  try {
+    const updatedTodo = await Todo.findByIdAndUpdate(todoId, {
+      title,
+    });
+    res
+      .status(200)
+      .json({ message: "Todo has been updated.", todo: updatedTodo });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Something went wrong." });
+  }
+};
+
+//POST -> /todos/:id
+export const deleteTodo = async (req: Request, res: Response) => {
+  const { todoId } = req.params;
+  try {
+    await Todo.findByIdAndDelete(todoId);
+    res.status(200).json({ message: "Todo has been deleted." });
+  } catch (error) {
+    console.log(error);
+    res.status(200).json({ message: "Something went wrong." });
+  }
+};
